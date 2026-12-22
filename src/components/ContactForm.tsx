@@ -23,8 +23,6 @@ import {
   PRODUCT_CATALOG,
   PRODUCT_OPTIONS,
   PAYMENT_OPTIONS,
-  formatBRL,
-  getUnitPriceForProduct,
   formatDailyOrderNumber,
   getLagesDateKey,
   createSequentialOrderInFirestore,
@@ -104,8 +102,6 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
     }
   }, [selectedProduct, selectionNonce]);
 
-  const unitPrice = getUnitPriceForProduct(productType);
-  const estimatedTotal = unitPrice * quantity;
   const isOtherCity = selectedNeighborhood === OTHER_CITY_VALUE;
 
   const filteredNeighborhoods = NEIGHBORHOODS_LAGES.filter((b) =>
@@ -218,10 +214,7 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
       `*Endereço de Entrega:* ${formattedAddress}`,
       `*Produto:* ${productType}`,
       `*Quantidade:* ${quantity} unidade${quantity > 1 ? "s" : ""}`,
-      estimatedTotal > 0
-        ? `*Valor do Pedido:* ${formatBRL(estimatedTotal)} + frete (a informar no WhatsApp)`
-        : "",
-      `*Pagamento na Entrega:* ${paymentMethod}`,
+      `*Forma de Pagamento:* ${paymentMethod}`,
       notes.trim() ? `*Observações / Referência:* ${notes.trim()}` : "",
     ].filter(Boolean);
 
@@ -342,7 +335,7 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="block text-xs font-extrabold uppercase tracking-wider text-[#121521]">
-                    1. Escolha o Botijão *
+                    1. Escolha o Produto *
                   </span>
                   {productHighlight && (
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0095D1]">
@@ -380,25 +373,11 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
                           </span>
                         </div>
                         <span
-                          className={`block text-[11px] font-semibold mt-0.5 ${
-                            isSelected ? "text-white/75" : "text-[#33394D]"
+                          className={`block text-[11px] font-semibold mt-1 ${
+                            isSelected ? "text-white/80" : "text-[#33394D]"
                           }`}
                         >
                           {item.subtitle}
-                        </span>
-                        <span
-                          className={`block text-base font-extrabold tabular-nums mt-2 ${
-                            isSelected ? "text-[#00B8F4]" : "text-[#F26513]"
-                          }`}
-                        >
-                          {formatBRL(item.price)}{" "}
-                          <span
-                            className={`text-[11px] font-bold ${
-                              isSelected ? "text-white/85" : "text-[#121521]/75"
-                            }`}
-                          >
-                            + frete
-                          </span>
                         </span>
                       </button>
                     );
@@ -727,7 +706,7 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
                   maxLength={500}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex: Casa de esquina, precisa de troco para R$ 100, ou bloco/apartamento..."
+                  placeholder="Ex: Casa de esquina, precisa de troco, ou bloco/apartamento..."
                   className="w-full bg-white border border-[#FFE1CC] focus:border-[#F26513] focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-[#121521] placeholder:text-[#33394D]/45 font-medium transition-colors resize-y"
                 />
               </div>
@@ -744,27 +723,17 @@ export default function ContactForm({ selectedProduct, selectionNonce }: Contact
           {/* BOTTOM FULL-WIDTH BAR: Live Order Summary + Submit CTA */}
           <div className="pt-5 border-t border-[#FFE1CC] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-7 bg-white border-2 border-[#FFE1CC] rounded-xl px-4 py-3.5 space-y-1.5">
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#33394D]">
-                    Resumo do Pedido
-                  </span>
-                  <span className="block text-xs sm:text-sm font-bold text-[#121521] truncate">
-                    {quantity}x {productType.split(" — ")[0]} · {paymentMethod}
-                  </span>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#F26513]">
-                    Valor
-                  </span>
-                  <span className="block text-base sm:text-lg font-extrabold text-[#121521] tabular-nums">
-                    {formatBRL(estimatedTotal)}{" "}
-                    <span className="text-xs font-extrabold text-[#F26513]">+ frete</span>
-                  </span>
-                </div>
-              </div>
-              <p className="text-[11px] font-semibold text-[#33394D] border-t border-[#FFE1CC] pt-1.5">
-                O valor do frete será informado pelo WhatsApp logo após o envio do pedido.
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#F26513]">
+                Resumo do Pedido
+              </span>
+              <span className="block text-xs sm:text-sm font-bold text-[#121521]">
+                {quantity}x {productType} · {paymentMethod}
+              </span>
+              <p className="text-[11px] font-semibold text-[#121521] border-t border-[#FFE1CC] pt-1.5">
+                Observação: o valor final do pedido será informado pelo WhatsApp.
+              </p>
+              <p className="text-[11px] font-medium text-[#33394D]">
+                Aceitamos Pix, dinheiro e cartões. Entrega em todos os bairros de Lages ou retirada no depósito.
               </p>
             </div>
 

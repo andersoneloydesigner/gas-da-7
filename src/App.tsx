@@ -65,22 +65,28 @@ function getLagesOpenStatus(): { isOpen: boolean; label: string } {
     const totalMinutes = hour * 60 + minute;
 
     const isSunday = weekday === "Sun";
-    const openStart = 8 * 60;
-    const openEnd = isSunday ? 12 * 60 : 20 * 60;
+    const openStart = isSunday ? 9 * 60 : 8 * 60;
+    const openEnd = isSunday ? 13 * 60 : 20 * 60;
     const isOpen = totalMinutes >= openStart && totalMinutes < openEnd;
 
     if (isOpen) {
       return {
         isOpen: true,
-        label: isSunday ? "Aberto agora · Até 12h" : "Aberto agora · Até 20h",
+        label: isSunday ? "Aberto agora · Até 13h" : "Aberto agora · Até 20h",
       };
     }
+    const closedLabel =
+      isSunday && totalMinutes < 9 * 60
+        ? "Fechado agora · Abre às 09h"
+        : weekday === "Sat" && totalMinutes >= 20 * 60
+        ? "Fechado agora · Abre dom às 09h"
+        : "Fechado agora · Abre às 08h";
     return {
       isOpen: false,
-      label: "Fechado agora · Abre às 08h",
+      label: closedLabel,
     };
   } catch {
-    return { isOpen: true, label: "Seg a Sáb 08h–20h · Dom 08h–12h" };
+    return { isOpen: true, label: "Seg a Sáb 08h–20h · Dom 09h–13h" };
   }
 }
 
@@ -129,10 +135,24 @@ function HomeLanding() {
   const [openStatus, setOpenStatus] = useState(() => getLagesOpenStatus());
   const [selectedFormProduct, setSelectedFormProduct] = useState<string>(PRODUCT_OPTIONS[0]);
   const [selectionNonce, setSelectionNonce] = useState(0);
+  const holidayBannerRef = useRef<HTMLDivElement>(null);
+  const [holidayBannerHeight, setHolidayBannerHeight] = useState(48);
 
   // Official Pages Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<"abnt" | "terms" | "privacy" | null>(null);
+
+  useEffect(() => {
+    const el = holidayBannerRef.current;
+    if (!el) return;
+    const updateHeight = () => {
+      setHolidayBannerHeight(Math.ceil(el.getBoundingClientRect().height));
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScrollGlass = () => {
@@ -343,10 +363,35 @@ function HomeLanding() {
 
   return (
     <div className="min-h-screen bg-white text-[#121521] flex flex-col overflow-x-clip selection:bg-[#F26513] selection:text-white">
+      {/* Aviso de Fim de Ano - Faixa no Topo da Página Inicial */}
+      <div
+        ref={holidayBannerRef}
+        role="region"
+        aria-label="Horário de fim de ano"
+        className="w-full bg-[#121521] text-white border-b-2 border-[#F26513] relative z-30"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 text-center sm:text-left">
+          <div className="flex items-start sm:items-center justify-center gap-2 text-xs sm:text-[13px] font-semibold leading-snug">
+            <Clock className="w-4 h-4 text-[#00B8F4] shrink-0 mt-0.5 sm:mt-0" />
+            <span>{APP_DETAILS.holidayNotice}</span>
+          </div>
+          <a
+            href={APP_DETAILS.holidayWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 bg-[#F26513] text-white hover:bg-white hover:text-[#F26513] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+          >
+            <WhatsAppIcon className="w-3.5 h-3.5 fill-current shrink-0" />
+            <span>Pedir no WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
       {/* 1. Header / TopNavBar - Floating Bar with Dark Blue Glass Effect on Scroll */}
       <nav
         aria-label="Navegação Principal"
-        className={`text-white fixed top-3 inset-x-0 mx-auto w-[calc(100%-2rem)] lg:w-max max-w-[calc(100%-2rem)] z-40 rounded-2xl border transition-all duration-300 ${
+        style={{ top: isScrolled ? 12 : holidayBannerHeight + 12 }}
+        className={`text-white fixed inset-x-0 mx-auto w-[calc(100%-2rem)] lg:w-max max-w-[calc(100%-2rem)] z-40 rounded-2xl border transition-all duration-300 ${
           isScrolled
             ? "bg-[#121521]/78 backdrop-blur-xl backdrop-saturate-150 border-[#00B8F4]/35 ring-1 ring-inset ring-white/15"
             : "bg-[#F26513] border-[#d95308]"
@@ -469,7 +514,7 @@ function HomeLanding() {
               </h1>
 
               <p className="text-sm sm:text-base md:text-lg text-white/85 max-w-xl leading-relaxed font-medium">
-                Na <strong className="text-[#00B8F4]">Gás da 7</strong>, o seu Disk Gás chega rápido em toda a cidade de Lages e região. Entregamos botijões P13 e cilindros P45 lacrados e com conferência segura de segunda a domingo — peça pelo site, WhatsApp ou telefone fixo.
+                <strong className="text-[#00B8F4]">Gás da 7</strong> — Revenda Ultragaz em Lages/SC. Botijão P13 para residências, cilindro P45 para empresas e bombona de água de 20 litros, com entrega em todos os bairros de Lages ou retirada no depósito. Aceitamos Pix, dinheiro e cartões.
               </p>
 
               {/* Action CTAs */}
@@ -510,13 +555,13 @@ function HomeLanding() {
           <div className="max-w-7xl mx-auto px-6">
             <div className="w-full max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 justify-center">
               {[
-                { value: "P13 · P45", label: "Botijões e Cilindros GLP" },
+                { value: "P13 · P45 · 20L", label: "Gás Ultragaz e Água 20L" },
                 {
                   value: "08h às 20h",
                   label: openStatus.label,
                   statusDot: openStatus.isOpen ? "open" : "closed",
                 },
-                { value: "Toda Lages/SC", label: "Atendimento em Toda a Cidade" },
+                { value: "Toda Lages/SC", label: "Entrega ou Retirada no Depósito" },
                 {
                   value: APP_DETAILS.phoneWhatsapp,
                   label: "Disk Gás pelo WhatsApp",
@@ -658,13 +703,13 @@ function HomeLanding() {
               className="text-center max-w-2xl mx-auto space-y-3"
             >
               <p className="text-xs uppercase tracking-widest text-[#38D9FF] font-extrabold text-center drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
-                Disk Gás · Botijões & Tele-Entrega em Lages
+                Revenda Ultragaz · Gás GLP & Bombona de Água em Lages
               </p>
               <h2 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight text-center [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                Soluções em Gás para Sua <span className="text-[#FF7A2E]">Casa ou Empresa</span>
+                Soluções em Gás e Água para Sua <span className="text-[#FF7A2E]">Casa ou Empresa</span>
               </h2>
               <p className="text-xs md:text-sm text-white/95 leading-relaxed font-medium text-center drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">
-                Confira nossos produtos com entrega rápida em toda a cidade de Lages/SC: botijão P13 residencial e cilindro P45 comercial, com opção de recarga ou completo sem casco.
+                Confira nossos produtos com entrega em todos os bairros de Lages ou retirada no depósito: botijão P13 para residências, cilindro P45 para empresas e bombona de água de 20 litros.
               </p>
             </motion.div>
 
@@ -801,7 +846,7 @@ function HomeLanding() {
                 Depósito em Lages com Entrega em <span className="text-[#F26513]">Toda a Cidade</span>
               </h2>
               <p className="text-xs md:text-sm text-[#33394D] leading-relaxed font-medium max-w-2xl mx-auto">
-                Retire no balcão na Rua Sete de Setembro, 1749 (Bairro Santa Helena) ou peça pelo Disk Gás com tele-entrega rápida em toda a cidade de Lages e região.
+                Retire no depósito na Rua Sete de Setembro, 1749 — Santa Helena, Lages/SC, ou peça com entrega em todos os bairros de Lages.
               </p>
             </motion.div>
 
@@ -1014,6 +1059,16 @@ function HomeLanding() {
                 className="block text-white/80 hover:text-[#00B8F4] hover:underline transition-colors"
               >
                 Cilindro P45 Comercial
+              </a>
+              <a
+                href="#contato"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleGoToOrderForm("agua-20l");
+                }}
+                className="block text-white/80 hover:text-[#00B8F4] hover:underline transition-colors"
+              >
+                Bombona de Água (20 litros)
               </a>
               <a
                 href="#localizacao"

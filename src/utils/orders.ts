@@ -11,47 +11,48 @@ export interface ProductCatalogItem {
   label: string;
   shortTitle: string;
   subtitle: string;
-  price: number;
 }
 
 export const PRODUCT_CATALOG: readonly ProductCatalogItem[] = [
   {
     key: "p13",
-    label: "Botijão P13 (Com Casco / Recarga) — R$ 125,00 + frete",
+    label: "Botijão P13 (Com Casco / Recarga)",
     shortTitle: "Botijão P13",
     subtitle: "Com Casco (Recarga)",
-    price: 125,
   },
   {
     key: "p13-sem-casco",
-    label: "Botijão P13 (Sem Casco / Completo) — R$ 350,00 + frete",
+    label: "Botijão P13 (Sem Casco / Completo)",
     shortTitle: "Botijão P13",
     subtitle: "Sem Casco (Completo)",
-    price: 350,
   },
   {
     key: "p45",
-    label: "Cilindro P45 (Com Casco / Recarga) — R$ 450,00 + frete",
+    label: "Cilindro P45 (Com Casco / Recarga)",
     shortTitle: "Cilindro P45",
     subtitle: "Com Casco (Recarga)",
-    price: 450,
   },
   {
     key: "p45-sem-casco",
-    label: "Cilindro P45 (Sem Casco / Completo) — R$ 1.250,00 + frete",
+    label: "Cilindro P45 (Sem Casco / Completo)",
     shortTitle: "Cilindro P45",
     subtitle: "Sem Casco (Completo)",
-    price: 1250,
+  },
+  {
+    key: "agua-20l",
+    label: "Bombona de Água (20 litros)",
+    shortTitle: "Bombona de Água",
+    subtitle: "20 litros · Casa",
   },
 ] as const;
 
 export const PRODUCT_OPTIONS = PRODUCT_CATALOG.map((item) => item.label);
 
 export const PAYMENT_OPTIONS = [
-  "Pix na Entrega",
+  "Pix",
+  "Dinheiro",
   "Cartão de Débito",
   "Cartão de Crédito",
-  "Dinheiro",
 ] as const;
 
 export const SERVICE_TO_PRODUCT_MAP: Record<string, string> = {
@@ -61,19 +62,9 @@ export const SERVICE_TO_PRODUCT_MAP: Record<string, string> = {
   p45: PRODUCT_CATALOG[2].label,
   "p45-recarga": PRODUCT_CATALOG[2].label,
   "p45-sem-casco": PRODUCT_CATALOG[3].label,
+  "agua-20l": PRODUCT_CATALOG[4].label,
+  agua: PRODUCT_CATALOG[4].label,
 };
-
-export function formatBRL(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
-
-export function getUnitPriceForProduct(productLabel: string): number {
-  const found = PRODUCT_CATALOG.find((item) => item.label === productLabel);
-  return found ? found.price : 0;
-}
 
 export type OrderStatus = "novo" | "em_rota" | "entregue" | "cancelado";
 

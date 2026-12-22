@@ -73,11 +73,11 @@ export default function PedidoPage({ onNavigate, initialProductKey }: PedidoPage
             Faça Seu Pedido de Gás <span className="text-[#F26513]">Online</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#33394D] font-medium">
-            Selecione P13 ou P45 (com ou sem casco), informe seu endereço de entrega e confirme em segundos.
+            Selecione botijão P13, cilindro P45 ou bombona de água de 20 litros, informe seu endereço de entrega e envie pelo WhatsApp.
           </p>
         </div>
 
-        {/* Main Order Form (includes interactive priced product selector) */}
+        {/* Main Order Form */}
         <ContactForm selectedProduct={selectedProduct} selectionNonce={selectionNonce} />
 
         {/* Quick Support Bar */}

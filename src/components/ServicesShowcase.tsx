@@ -5,9 +5,8 @@
 
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { Flame, Building2, Check } from "lucide-react";
+import { Flame, Building2, Droplets, Check } from "lucide-react";
 import { SERVICES } from "../constants";
-import { formatBRL } from "../utils/orders";
 
 const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -18,7 +17,7 @@ interface ServicesShowcaseProps {
 }
 
 export default function ServicesShowcase({ onSelectService }: ServicesShowcaseProps) {
-  const serviceIcons = [Flame, Building2];
+  const serviceIcons = [Flame, Building2, Droplets];
   const [selectedModeByService, setSelectedModeByService] = useState<Record<string, ShellMode>>({
     p13: "com-casco",
     p45: "com-casco",
@@ -29,10 +28,11 @@ export default function ServicesShowcase({ onSelectService }: ServicesShowcasePr
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto font-sans">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="w-full max-w-6xl mx-auto font-sans">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         {SERVICES.map((service, idx) => {
           const IconComponent = serviceIcons[idx % serviceIcons.length];
+          const showShellOptions = Boolean(service.hasShellOptions && service.semCascoId);
           const activeMode: ShellMode = selectedModeByService[service.id] || "com-casco";
           const isRefillSelected = activeMode === "com-casco";
           const isWithoutShellSelected = activeMode === "sem-casco";
@@ -46,7 +46,7 @@ export default function ServicesShowcase({ onSelectService }: ServicesShowcasePr
               viewport={{ once: true, amount: 0.14, margin: "0px 0px -40px 0px" }}
               transition={{
                 duration: 0.72,
-                delay: (idx % 2) * 0.08,
+                delay: (idx % 3) * 0.08,
                 ease: SMOOTH_EASE,
               }}
               className="group rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 bg-white/64 backdrop-blur-[12px] backdrop-saturate-150 text-[#0B0F1A] border border-white/60 hover:border-[#38D9FF] shadow-[0_20px_50px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.75)] text-left"
@@ -62,9 +62,9 @@ export default function ServicesShowcase({ onSelectService }: ServicesShowcasePr
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-[#F26513] gap-2">
-                      <IconComponent className="w-10 h-10" />
-                      <span className="text-xs font-bold">{service.name}</span>
+                    <div className="w-full h-full flex flex-col items-center justify-center text-[#0095D1] gap-2.5 bg-gradient-to-b from-[#E8F8FF] to-white">
+                      <IconComponent className="w-14 h-14 stroke-[1.8]" />
+                      <span className="text-xs font-extrabold text-[#121521]">{service.name}</span>
                     </div>
                   )}
                 </div>
@@ -91,124 +91,104 @@ export default function ServicesShowcase({ onSelectService }: ServicesShowcasePr
                   </p>
                 </div>
 
-                {/* Interactive Selection: Com Casco vs Sem Casco */}
-                <div className="mt-5 space-y-2.5">
-                  <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0B0F1A]/90">
-                    Selecione a opção desejada:
-                  </span>
-                  <div
-                    role="radiogroup"
-                    aria-label={`Opções para ${service.name}`}
-                    className="grid grid-cols-2 gap-3"
-                  >
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={isRefillSelected}
-                      onClick={() => handleSelectMode(service.id, "com-casco")}
-                      className={`rounded-xl p-3 text-left border-2 transition-all cursor-pointer ${
-                        isRefillSelected
-                          ? "bg-[#0B101D]/90 backdrop-blur-sm text-white border-[#00B8F4]"
-                          : "bg-white/75 backdrop-blur-sm text-[#0B0F1A] border-white/75 hover:bg-white/90 hover:border-[#F26513]"
-                      }`}
+                {/* Interactive Selection: Com Casco vs Sem Casco (for P13 and P45) */}
+                {showShellOptions ? (
+                  <div className="mt-5 space-y-2.5">
+                    <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0B0F1A]/90">
+                      Selecione a opção desejada:
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label={`Opções para ${service.name}`}
+                      className="grid grid-cols-2 gap-3"
                     >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span
-                          className={`text-[11px] font-extrabold uppercase tracking-wider ${
-                            isRefillSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
-                          }`}
-                        >
-                          Com Casco
-                        </span>
-                        <span
-                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                            isRefillSelected
-                              ? "bg-[#00B8F4] text-[#121521]"
-                              : "border border-[#33394D]/35 bg-white"
-                          }`}
-                        >
-                          {isRefillSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                        </span>
-                      </div>
-                      <span
-                        className={`block text-[11px] font-medium mt-0.5 ${
-                          isRefillSelected ? "text-white/80" : "text-[#0B0F1A]/85"
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isRefillSelected}
+                        onClick={() => handleSelectMode(service.id, "com-casco")}
+                        className={`rounded-xl p-3 text-left border-2 transition-all cursor-pointer ${
+                          isRefillSelected
+                            ? "bg-[#0B101D]/90 backdrop-blur-sm text-white border-[#00B8F4]"
+                            : "bg-white/75 backdrop-blur-sm text-[#0B0F1A] border-white/75 hover:bg-white/90 hover:border-[#F26513]"
                         }`}
                       >
-                        Troca / Recarga
-                      </span>
-                      <span
-                        className={`block text-base sm:text-lg font-extrabold tabular-nums mt-1 leading-tight ${
-                          isRefillSelected ? "text-white" : "text-[#0B0F1A]"
-                        }`}
-                      >
-                        {formatBRL(service.priceRefill)}{" "}
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span
+                            className={`text-[11px] font-extrabold uppercase tracking-wider ${
+                              isRefillSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
+                            }`}
+                          >
+                            Com Casco
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                              isRefillSelected
+                                ? "bg-[#00B8F4] text-[#121521]"
+                                : "border border-[#33394D]/35 bg-white"
+                            }`}
+                          >
+                            {isRefillSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                          </span>
+                        </div>
                         <span
-                          className={`text-[11px] font-bold ${
-                            isRefillSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
+                          className={`block text-[11px] font-medium mt-1 ${
+                            isRefillSelected ? "text-white/85" : "text-[#0B0F1A]/85"
                           }`}
                         >
-                          + frete
+                          Troca / Recarga
                         </span>
-                      </span>
-                    </button>
+                      </button>
 
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={isWithoutShellSelected}
-                      onClick={() => handleSelectMode(service.id, "sem-casco")}
-                      className={`rounded-xl p-3 text-left border-2 transition-all cursor-pointer ${
-                        isWithoutShellSelected
-                          ? "bg-[#0B101D]/90 backdrop-blur-sm text-white border-[#00B8F4]"
-                          : "bg-white/75 backdrop-blur-sm text-[#0B0F1A] border-white/75 hover:bg-white/90 hover:border-[#F26513]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span
-                          className={`text-[11px] font-extrabold uppercase tracking-wider ${
-                            isWithoutShellSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
-                          }`}
-                        >
-                          Sem Casco
-                        </span>
-                        <span
-                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                            isWithoutShellSelected
-                              ? "bg-[#00B8F4] text-[#121521]"
-                              : "border border-[#33394D]/45 bg-white"
-                          }`}
-                        >
-                          {isWithoutShellSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                        </span>
-                      </div>
-                      <span
-                        className={`block text-[11px] font-medium mt-0.5 ${
-                          isWithoutShellSelected ? "text-white/80" : "text-[#0B0F1A]/85"
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isWithoutShellSelected}
+                        onClick={() => handleSelectMode(service.id, "sem-casco")}
+                        className={`rounded-xl p-3 text-left border-2 transition-all cursor-pointer ${
+                          isWithoutShellSelected
+                            ? "bg-[#0B101D]/90 backdrop-blur-sm text-white border-[#00B8F4]"
+                            : "bg-white/75 backdrop-blur-sm text-[#0B0F1A] border-white/75 hover:bg-white/90 hover:border-[#F26513]"
                         }`}
                       >
-                        Botijão Completo
-                      </span>
-                      <span
-                        className={`block text-base sm:text-lg font-extrabold tabular-nums mt-1 leading-tight ${
-                          isWithoutShellSelected ? "text-white" : "text-[#0B0F1A]"
-                        }`}
-                      >
-                        {formatBRL(service.priceWithoutShell)}{" "}
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span
+                            className={`text-[11px] font-extrabold uppercase tracking-wider ${
+                              isWithoutShellSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
+                            }`}
+                          >
+                            Sem Casco
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                              isWithoutShellSelected
+                                ? "bg-[#00B8F4] text-[#121521]"
+                                : "border border-[#33394D]/45 bg-white"
+                            }`}
+                          >
+                            {isWithoutShellSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                          </span>
+                        </div>
                         <span
-                          className={`text-[11px] font-bold ${
-                            isWithoutShellSelected ? "text-[#00B8F4]" : "text-[#B53D03]"
+                          className={`block text-[11px] font-medium mt-1 ${
+                            isWithoutShellSelected ? "text-white/85" : "text-[#0B0F1A]/85"
                           }`}
                         >
-                          + frete
+                          Botijão Completo
                         </span>
-                      </span>
-                    </button>
+                      </button>
+                    </div>
                   </div>
-                  <p className="text-[11px] font-semibold text-[#0B0F1A]/90">
-                    * O valor do frete é informado pelo WhatsApp após o envio do pedido.
-                  </p>
-                </div>
+                ) : (
+                  <div className="mt-5 rounded-xl p-3 bg-white/75 backdrop-blur-sm border border-white/75">
+                    <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#B53D03]">
+                      Entrega ou Retirada
+                    </span>
+                    <span className="block text-xs font-semibold text-[#0B0F1A]/85 mt-1">
+                      Entrega em todos os bairros de Lages ou retirada no depósito.
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Single Order Button */}
@@ -216,7 +196,11 @@ export default function ServicesShowcase({ onSelectService }: ServicesShowcasePr
                 <button
                   type="button"
                   onClick={() =>
-                    onSelectService(isWithoutShellSelected ? service.semCascoId : service.id)
+                    onSelectService(
+                      showShellOptions && isWithoutShellSelected && service.semCascoId
+                        ? service.semCascoId
+                        : service.id
+                    )
                   }
                   className="w-full bg-[#00B8F4] text-[#121521] border-2 border-transparent hover:bg-white hover:text-[#121521] hover:border-[#121521] px-4 py-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap"
                 >

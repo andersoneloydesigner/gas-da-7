@@ -113,7 +113,7 @@ export default function OfficialPagesModal({ isOpen, initialType, onClose }: Off
                     Normas de Segurança e Armazenamento de GLP (ANP & ABNT)
                   </h3>
                   <p className="text-xs text-[#33394D] mt-0.5">
-                    Regulamentação ANP · ABNT NBR 8473 (Regulador) · ABNT NBR 8613 (Mangueira) · NBR 15514
+                    Regulamentação ANP · Normas ABNT de Segurança em GLP · NBR 15514
                   </p>
                 </div>
 
@@ -143,10 +143,10 @@ export default function OfficialPagesModal({ isOpen, initialType, onClose }: Off
                   <div className="space-y-3">
                     <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#121521] flex items-center gap-2 border-b border-[#FFE1CC] pb-1.5">
                       <CheckCircle2 className="w-4 h-4 text-[#0095D1]" />
-                      2. Prazo de Validade dos Acessórios
+                      2. Armazenamento e Ventilação
                     </h4>
                     <p className="text-xs text-[#33394D] leading-relaxed">
-                      O regulador de pressão (NBR 8473) e a mangueira transparente com tarja amarela (NBR 8613) possuem validade padrão de 5 anos. Nossa equipe auxilia na verificação visual na entrega.
+                      Mantenha o botijão sempre na posição vertical, em local ventilado e longe de ralos, tomadas elétricas ou fontes diretas de calor.
                     </p>
                   </div>
                 </div>
